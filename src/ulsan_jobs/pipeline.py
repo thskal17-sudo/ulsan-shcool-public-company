@@ -381,7 +381,7 @@ def run(
                 cfg,
                 subject_line(today, len(new), len(closing_soon), catch_up=supplement),
                 html_body(
-                    today, new, [] if supplement else closing_soon, len(active), results,
+                    today, new, [] if supplement else closing_soon, active, results,
                     catch_up=catch_up, backup=already_mailed and not catch_up, attachment_note=note,
                 ),
                 text_body(today, new, note),

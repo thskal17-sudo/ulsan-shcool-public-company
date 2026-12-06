@@ -486,3 +486,21 @@ def test_posting_stored_before_a_new_exclude_word_is_dropped(env, monkeypatch):
     store = Store(tmp_path / "db.sqlite")
     assert store.detail_state(VOLUNTEER.uid)[2] == "제외"
     store.close()
+
+
+def test_daily_report_layout_links_and_charts():
+    from ulsan_jobs.mailer import html_body
+    from ulsan_jobs.models import SourceResult
+
+    today = date(2026, 12, 5)
+    new = [Posting("a", "체육센터 시간강사 모집", "https://example.org/v?a=1&b=2", "1", "북구시설관리공단",
+                   org_type="공단(체육시설)", district="울산 북구", deadline=date(2026, 12, 16))]
+    soon = [Posting("b", "방과후 강사 채용", "https://example.org/2", "2", "상진초", org_type="교육청·학교",
+                    district="울산", deadline=date(2026, 12, 6))]
+    results = [SourceResult("a", "북구시설관리공단", org_type="공단(체육시설)", new=1), SourceResult("b", "상진초", org_type="교육청·학교")]
+    html = html_body(today, new, soon, new + soon, results)
+    assert "2026년 12월 5일 (토)" in html and "#173072" in html and "NanumSquare" in html
+    assert "href='https://example.org/v?a=1&amp;b=2'" in html and "원문 ↗" in html  # 제목을 누르면 원문
+    assert ">북구<" in html and ">울산전체<" in html  # '울산 북구' → 북구, '울산' → 울산전체
+    assert "D-1" in html and "3일 안에 마감 1건" in html and "모집 중 공고 2건 한눈에 보기" in html
+    assert "2곳 모두 정상 수집" in html
