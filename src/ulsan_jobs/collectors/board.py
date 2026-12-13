@@ -14,6 +14,7 @@ options (모두 선택)
     form_link       true 면 onclick 으로 제출하는 <form> 의 action + hidden 값으로 상세 주소를 만든다
     detail_get      상세 페이지를 GET 으로 열 수 있으면 true (마감일 추출에 사용, 기본 true)
     org_name        기관명 기본값 (작성자 열이 '관리자' 등일 때)
+    org_fixed       true 면 작성자 열을 쓰지 않고 늘 org_name 을 기관명으로 쓴다 (작성자가 'silver' 같은 아이디인 게시판)
     link_base       상대 링크를 풀 기준 주소 (페이지 주소와 다를 때. <base href> 가 있으면 자동 적용)
     row_must_contain 이 글자가 있는 행만 (예: 근무지 열이 있는 전국 게시판에서 '울산')
     row_must_not_match 이 정규식이 맞는 행은 뺀다 (예: 다른 기관 공고를 퍼 온 글 — 육아종합지원센터끼리 채용 공고를 서로 올림)
@@ -82,7 +83,7 @@ class BoardCollector(Collector):
                         title=r.title,
                         url=r.url,
                         post_key=r.key,
-                        org_name=r.org or opts.get("org_name", ""),
+                        org_name=("" if opts.get("org_fixed") else r.org) or opts.get("org_name", ""),
                         org_type=self.source.org_type,
                         district=infer_district(f"{r.district} {r.org}", self.source.district),
                         posted_date=r.posted,
@@ -294,7 +295,7 @@ def parse_board(html: bytes | str, base_url: str, opts: dict, today: date) -> li
                 key = anchor[opts["key_attr"]].strip()
         else:
             continue
-        title = re.sub(r"\s*(새글|NEW|new|첨부파일|파일첨부)$", "", title)
+        title = re.sub(r"\s*(새글|NEW|new|첨부파일|파일첨부|H?인기글)$", "", title)  # 'H인기글': gnuboard 숨김 글자
         if len(title) < 2:
             continue
 

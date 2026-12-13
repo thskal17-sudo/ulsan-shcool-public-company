@@ -382,6 +382,8 @@ sources:
     options:
       page_param: pageIndex
       key_param: nttId
+      # 고래문화재단·남구도시관리공단 공고는 각 기관 게시판(whale_hire·namgu_uncmc_home)에서 받는다
+      row_must_not_match: "고래문화재단|도시관리공단"
 
   # ─────────────────────────────── 공단 (체육시설)
   - id: uic_lesson
@@ -1083,10 +1085,460 @@ sources:
       # '방과후' 검색에 섞여 나오는 발달장애인 방과후활동서비스·돌봄 인력 공고
       title_exclude: "발달장애|활동서비스|활동지원|제공인력|요양보호|사회복지사"
 
+  # ─────────────────────────────── 복지관·청소년 시설·문화원 (2026-12 조사)
+  - id: uljuwf_lecturer
+    name: 울주복지재단 - 강사채용 (중부·서부·남부 종합사회복지관/노인복지관, 중부장애인복지관)
+    org_type: 복지관
+    district: 울주군
+    collector: generic_board
+    url: https://www.uljuwf.or.kr/portal/bbs/selectArticleList?bbsId=BBSMSTR_000000000026
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      page_param: pg
+      key_param: "n"
+      org_name: 울주복지재단
+    # probe: rows=47, '[남부종합사회복지관] 남부문화아카데미 강사 선발','[서부노인복지관] 노년사회화교육 강사 선발'
+
+  - id: uljuwf_hire
+    name: 울주복지재단 - 인재채용
+    org_type: 복지관
+    district: 울주군
+    collector: generic_board
+    url: https://www.uljuwf.or.kr/portal/bbs/selectArticleList?bbsId=BBSMSTR_000000000017
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      page_param: pg
+      key_param: "n"
+      org_name: 울주복지재단
+    # probe: rows=21 (기간제근로자 채용)
+
+  - id: donggu_welfare
+    name: 울산동구종합사회복지관 - 공지사항 (교육문화사업 강사 모집)
+    org_type: 복지관
+    district: 동구
+    collector: generic_board
+    url: https://www.hi-donggu.or.kr/contents/bbs/board.php?bo_table=open1
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    options:
+      row_selector: div.bo_tit
+      key_param: wr_id
+      org_name: 울산동구종합사회복지관
+    # probe: div 목록(gnuboard). '2026년 교육문화사업 겨울학기 강사 모집 공고' 제목 끝에 'H인기글' 붙음
+
+  - id: hwajung_welfare
+    name: 울산화정종합사회복지관 - 공지사항
+    org_type: 복지관
+    district: 동구
+    collector: generic_board
+    url: http://www.hj-jgo.or.kr/community_01.html
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    options:
+      row_selector: li.list_body
+      key_param: bid
+      org_name: 울산화정종합사회복지관
+    # probe: EUC-KR. 채용공고(간호사 등)
+
+  - id: bukgu_welfare
+    name: 북구종합사회복지관 - 복지관소식
+    org_type: 복지관
+    district: 북구
+    collector: generic_board
+    url: http://www.lovebukgu.or.kr/bbs/board.php?bo_table=news
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      key_param: wr_id
+      org_name: 북구종합사회복지관
+      org_fixed: true  # 작성자 열이 기관명이 아니라 아이디·담당자
+    # probe: rows=15 '[채용공고] 직원채용(사회복지사)'
+
+  - id: junggu_welfare
+    name: 울산중구종합사회복지관 - 공지사항
+    org_type: 복지관
+    district: 중구
+    collector: generic_board
+    url: http://www.jsbwelfare.or.kr/bbs/board.php?bo_table=notice
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    options:
+      row_selector: div.bo_tit
+      key_param: wr_id
+      org_name: 울산중구종합사회복지관
+    # probe: div 목록
+
+  - id: namgu_welfare
+    name: 울산남구종합사회복지관 - 공지사항
+    org_type: 복지관
+    district: 남구
+    collector: generic_board
+    url: http://www.ulsanwelfare.or.kr/bbs/board.php?bo_table=notice
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    options:
+      row_selector: div.bo_tit
+      key_param: wr_id
+      org_name: 울산남구종합사회복지관
+    # probe: div 목록. 채용공고(지역아동센터)
+
+  - id: donggu_senior
+    name: 울산동구노인복지관 - 공지사항
+    org_type: 복지관
+    district: 동구
+    collector: generic_board
+    url: http://www.ulsansilver.org/sub/sub0401.do
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      link_template: "http://www.ulsansilver.org/sub/view0401.do?board_no={0}"
+      org_name: 울산동구노인복지관
+    # probe: rows=10, fView('7658') onclick; view0401.do?board_no= GET 확인. 2쪽은 POST(submitPage)
+
+  - id: junggu_senior
+    name: 울산중구노인복지관 - 알림마당 (노년사회화교육 강사 채용)
+    org_type: 복지관
+    district: 중구
+    collector: generic_board
+    url: https://usgoldage.or.kr/community_01.html
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    options:
+      row_selector: li.list_body
+      key_param: bid
+      org_name: 울산중구노인복지관
+    # probe: EUC-KR. '2027년 노년사회화 교육(평생교육 외) 강사 채용 공고'
+
+  - id: hamwol_senior
+    name: 함월노인복지관 - 공지사항
+    org_type: 복지관
+    district: 중구
+    collector: generic_board
+    url: https://hwsenior.or.kr/board_XlWu69
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      org_name: 함월노인복지관
+    # probe: rows=37, 상세 /board_XlWu69/30171 (key=url)
+
+  - id: bukgu_senior
+    name: 울산북구노인복지관 - 공지사항
+    org_type: 복지관
+    district: 북구
+    collector: generic_board
+    url: http://bukgusilver.or.kr/bbs/board.php?bo_table=notic
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      key_param: wr_id
+      org_name: 울산북구노인복지관
+      org_fixed: true  # 작성자 열이 기관명이 아니라 아이디·담당자
+    # probe: rows=15, posted 없음
+
+  - id: city2_senior
+    name: 울산광역시 제2시립노인복지관 - 공지사항
+    org_type: 복지관
+    district: 북구
+    collector: generic_board
+    url: https://us2.or.kr/notice/
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      org_name: 울산광역시제2시립노인복지관
+    # probe: rows=10 '[공고 제2026-21호] 2027년 상반기 평생교육 강사모집 공고','시니어 오케스트라 강사모집'
+
+  - id: ulsanrehab_hire
+    name: 울산광역시장애인종합복지관 - 채용게시판
+    org_type: 복지관
+    district: 중구
+    collector: generic_board
+    url: https://www.ulsanrehab.or.kr/community_06.html
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    options:
+      row_selector: li.list_body
+      key_param: bid
+      org_name: 울산광역시장애인종합복지관
+    # probe: '2027년 평생교육프로그램 강사 모집 공고'
+
+  - id: bukgu_rehab_hire
+    name: 울산광역시북구장애인복지관 - 채용게시판
+    org_type: 복지관
+    district: 북구
+    collector: generic_board
+    url: http://www.bukguitda.or.kr/notice_03.html
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    options:
+      row_selector: li.list_body
+      key_param: bid
+      org_name: 울산광역시북구장애인복지관
+    # probe: EUC-KR
+
+  - id: donggu_rehab_hire
+    name: 울산광역시동구장애인복지관 - 채용게시판
+    org_type: 복지관
+    district: 동구
+    collector: generic_board
+    url: https://www.eastwelfare.or.kr/community_05.html
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    options:
+      row_selector: li.list_body
+      key_param: bid
+      org_name: 울산광역시동구장애인복지관
+
+  - id: namgu_youth_munsu
+    name: 문수청소년센터 - 공지사항 (문화강좌 강사 공개모집)
+    org_type: 청소년
+    district: 남구
+    collector: generic_board
+    url: https://www.ulsannamgu.go.kr/1388/cop/bbs/selectBoardList.do?bbsId=794Notice
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      key_param: nttId
+      org_name: 문수청소년센터
+    # probe: rows=12 '[공고] 2027년 문화강좌(상반기) 강사 공개모집'
+
+  - id: namgu_youth_chaoreum
+    name: 청소년차오름센터 - 공지사항
+    org_type: 청소년
+    district: 남구
+    collector: generic_board
+    url: https://www.ulsannamgu.go.kr/1388/cop/bbs/selectBoardList.do?bbsId=ChaNotice
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      key_param: nttId
+      org_name: 울산남구청소년차오름센터
+    # probe: rows=11 '[채용] 청소년차오름센터 문화강좌 강사 채용 공고'
+
+  - id: namgu_youth_haesol
+    name: 삼산해솔청소년센터 - 공지사항
+    org_type: 청소년
+    district: 남구
+    collector: generic_board
+    url: https://www.ulsannamgu.go.kr/1388/cop/bbs/selectBoardList.do?bbsId=HSNotice
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      key_param: nttId
+      org_name: 삼산해솔청소년센터
+      org_fixed: true  # 작성자 열이 기관명이 아니라 아이디·담당자
+    # probe: rows=14
+
+  - id: namgu_youth_counsel
+    name: 울산남구청소년상담복지센터 - 공지사항
+    org_type: 청소년
+    district: 남구
+    collector: generic_board
+    url: https://www.ulsannamgu.go.kr/1388/cop/bbs/selectBoardList.do?bbsId=NBNotice
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      key_param: nttId
+      org_name: 울산남구청소년상담복지센터
+    # probe: rows=10 (채용공고 위주)
+
+  - id: bukgu_youth_counsel
+    name: 울산북구청소년상담복지센터 - 커뮤니티
+    org_type: 청소년
+    district: 북구
+    collector: generic_board
+    url: https://bukgu1388.or.kr/board/?id=sub41
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      key_param: uniq
+      org_name: 울산북구청소년상담복지센터
+    # probe: rows=15
+
+  - id: whale_notice
+    name: 고래문화재단 - 공지사항
+    org_type: 문화시설
+    district: 남구
+    collector: generic_board
+    url: https://www.uwcf.or.kr/menu_05/01.jsp
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      page_param: pg
+      key_param: "n"
+      org_name: 고래문화재단
+    # probe: rows=25
+
+  - id: whale_hire
+    name: 고래문화재단 - 채용공고
+    org_type: 문화시설
+    district: 남구
+    collector: generic_board
+    url: https://www.uwcf.or.kr/menu_05/04.jsp
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      page_param: pg
+      key_param: "n"
+      org_name: 고래문화재단
+    # probe: rows=20
+
+  - id: whale_jsp_depot
+    name: 장생포문화창고(고래문화재단) - 공지사항
+    org_type: 문화시설
+    district: 남구
+    collector: generic_board
+    url: https://www.uwcf.or.kr/jspculturedepot/community/notice
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      page_param: pg
+      key_param: "n"
+      org_name: 장생포문화창고
+    # probe: rows=21 (상단 고정글 중복)
+
+  - id: whale_namguart
+    name: 울산남구문화예술창작촌(고래문화재단) - 공지사항
+    org_type: 문화시설
+    district: 남구
+    collector: generic_board
+    url: https://www.uwcf.or.kr/namguart/community/notice
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      page_param: pg
+      key_param: "n"
+      org_name: 울산남구문화예술창작촌
+    # probe: rows=21
+
+  - id: ulju_culture
+    name: 울주문화원 - 공지사항
+    org_type: 문화시설
+    district: 울주군
+    collector: generic_board
+    url: http://www.ulju.or.kr/community/notice.html
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      key_param: bid
+      org_name: 울주문화원
+    # probe: rows=30
+
+  - id: junggu_culture
+    name: 울산중구문화원 - 공지사항
+    org_type: 문화시설
+    district: 중구
+    collector: generic_board
+    url: http://www.munhwa21.org/board/list.php?db=notice
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true
+    options:
+      key_param: idx
+      org_name: 울산중구문화원
+    # probe: rows=20
+
+  - id: bukgu_culture
+    name: 울산북구문화원 - 공지사항
+    org_type: 문화시설
+    district: 북구
+    collector: generic_board
+    url: http://ubcc.or.kr/V2/bbs/board.php?bo_table=notice
+    pages: 1
+    keyword_filter: true
+    phase: 2
+    enabled: true
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    options:
+      row_selector: div.bo_tit
+      key_param: wr_id
+      org_name: 울산북구문화원
+    # probe: div 목록. '북구문화원 직원채용 공고'
+
   # 조사했지만 넣지 않은 곳
   # - 동구·울주 도서관, 중구청소년센터(ulsan1318.net): 스크립트로만 열리는 페이지(봇 차단)
   # - 중구청 홈페이지 채용공고(BBS_0000060): 중구청 새올(junggu_eminwon)과 같은 글이라 중복
   # - 인크루트 채용대행 사이트(uncmc/uljusiseol.incruit.com): 정규 채용 전용, 강사 공고는 공단 홈페이지에 올라옴
   # - 울주문화예술회관·울주문화재단(ucf.or.kr): 해외 IP 접속 차단
-  # - 중구·남구·북구·울주 문화원: 따로 된 홈페이지(게시판)를 찾지 못함
+  # - 남구문화원(ng518.kr): 목록 페이지가 빈 응답 (첫 화면에 최근 3건만)
+  # - 남구·동구 일부 노인복지관, 울주군장애인복지관(403), 동구청소년진로지원센터(스크립트 게시판): 수집 못 함
+  # - ngswc.or.kr·junggusilver.or.kr 는 이름이 비슷하지만 부산 기관
   # - 울산가족문화센터: 공지 게시판 없음 (울산시설공단 강습위탁 공고로 들어옴)
