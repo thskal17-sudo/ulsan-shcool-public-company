@@ -504,3 +504,10 @@ def test_daily_report_layout_links_and_charts():
     assert ">북구<" in html and ">울산전체<" in html  # '울산 북구' → 북구, '울산' → 울산전체
     assert "D-1" in html and "3일 안에 마감 1건" in html and "모집 중 공고 2건 한눈에 보기" in html
     assert "2곳 모두 정상 수집" in html
+
+
+def test_excel_drops_control_characters():
+    # 새 게시판 제목에 섞여 온 제어 문자 때문에 엑셀 저장이 통째로 실패했다 (2026-12-13)
+    from ulsan_jobs.report_excel import excel_safe
+
+    assert excel_safe("강사\x02 모집\x0b") == "강사 모집" and excel_safe(3) == 3

@@ -6,10 +6,16 @@ from pathlib import Path
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.utils import get_column_letter
 
 from .dates import days_left, dday_label
 from .models import Posting, SourceResult
+
+
+def excel_safe(value):
+    """엑셀이 받지 않는 제어 문자를 뺀다 (게시판 제목·본문에 섞여 오면 저장 자체가 실패한다, 2026-12-13)."""
+    return ILLEGAL_CHARACTERS_RE.sub("", value) if isinstance(value, str) else value
 
 HEADER_FILL = PatternFill("solid", fgColor="1F4E78")
 HEADER_FONT = Font(bold=True, color="FFFFFF")
@@ -80,7 +86,7 @@ def _write_postings(ws, postings: list[Posting], today: date, source_names: dict
             p.posted_date, p.deadline, dday_label(p.deadline, today), source_names.get(p.source_id, p.source_id),
         ]
         for col, value in enumerate(values, start=1):
-            cell = ws.cell(row=row, column=col, value=value)
+            cell = ws.cell(row=row, column=col, value=excel_safe(value))
             if isinstance(value, date):
                 cell.number_format = "yyyy-mm-dd"
                 cell.alignment = Alignment(horizontal="center")
@@ -105,7 +111,7 @@ def _write_status(ws, results: list[SourceResult]) -> None:
     for n, r in enumerate(results, start=2):
         values = [r.name, r.org_type, r.state, r.fetched, r.matched, r.new, r.error, r.url]
         for col, value in enumerate(values, start=1):
-            ws.cell(row=n, column=col, value=value)
+            ws.cell(row=n, column=col, value=excel_safe(value))
         if r.is_problem:
             ws.cell(row=n, column=3).fill = PROBLEM_FILL
         elif r.is_unreachable:

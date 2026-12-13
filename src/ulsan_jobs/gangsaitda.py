@@ -21,6 +21,7 @@ from openpyxl.styles import Alignment, Font
 
 from .classify import infer_district
 from .models import Posting
+from .report_excel import excel_safe
 
 TEMPLATE_NAME = "gangsaitda_template.xlsx"
 SHEET = "공고"
@@ -126,7 +127,7 @@ def write_rows(path: Path, rows: list[dict[str, object]], template: Path) -> Pat
     for n, values in enumerate(rows, start=2):
         for name, col in columns.items():
             value = values.get(name)
-            cell = ws.cell(row=n, column=col, value=value if value not in ("", None) else None)
+            cell = ws.cell(row=n, column=col, value=excel_safe(value) if value not in ("", None) else None)
             cell.font, cell.alignment = body_font, wrap
             if name == "원문 링크" and value:
                 cell.hyperlink = str(value)
