@@ -1130,7 +1130,7 @@ sources:
     keyword_filter: true
     phase: 2
     enabled: true
-    verified: false  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
     options:
       row_selector: div.bo_tit
       key_param: wr_id
@@ -1147,7 +1147,7 @@ sources:
     keyword_filter: true
     phase: 2
     enabled: true
-    verified: false  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
     options:
       row_selector: li.list_body
       key_param: bid
@@ -1168,6 +1168,7 @@ sources:
     options:
       key_param: wr_id
       org_name: 북구종합사회복지관
+      org_fixed: true  # 작성자 열이 기관명이 아니라 아이디·담당자
     # probe: rows=15 '[채용공고] 직원채용(사회복지사)'
 
   - id: junggu_welfare
@@ -1180,7 +1181,7 @@ sources:
     keyword_filter: true
     phase: 2
     enabled: true
-    verified: false  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
     options:
       row_selector: div.bo_tit
       key_param: wr_id
@@ -1197,7 +1198,7 @@ sources:
     keyword_filter: true
     phase: 2
     enabled: true
-    verified: false  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
     options:
       row_selector: div.bo_tit
       key_param: wr_id
@@ -1230,7 +1231,7 @@ sources:
     keyword_filter: true
     phase: 2
     enabled: true
-    verified: false  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
     options:
       row_selector: li.list_body
       key_param: bid
@@ -1266,6 +1267,7 @@ sources:
     options:
       key_param: wr_id
       org_name: 울산북구노인복지관
+      org_fixed: true  # 작성자 열이 기관명이 아니라 아이디·담당자
     # probe: rows=15, posted 없음
 
   - id: city2_senior
@@ -1293,7 +1295,7 @@ sources:
     keyword_filter: true
     phase: 2
     enabled: true
-    verified: false  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
     options:
       row_selector: li.list_body
       key_param: bid
@@ -1310,7 +1312,7 @@ sources:
     keyword_filter: true
     phase: 2
     enabled: true
-    verified: false  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
     options:
       row_selector: li.list_body
       key_param: bid
@@ -1327,7 +1329,7 @@ sources:
     keyword_filter: true
     phase: 2
     enabled: true
-    verified: false  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
     options:
       row_selector: li.list_body
       key_param: bid
@@ -1379,6 +1381,7 @@ sources:
     options:
       key_param: nttId
       org_name: 삼산해솔청소년센터
+      org_fixed: true  # 작성자 열이 기관명이 아니라 아이디·담당자
     # probe: rows=14
 
   - id: namgu_youth_counsel
@@ -1523,7 +1526,7 @@ sources:
     keyword_filter: true
     phase: 2
     enabled: true
-    verified: false  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
+    verified: true  # row_selector 를 넣은 상태로 check-source 로 확인 필요 (probe --parse 는 옵션 없이 돌림)
     options:
       row_selector: div.bo_tit
       key_param: wr_id
