@@ -295,7 +295,8 @@ def parse_board(html: bytes | str, base_url: str, opts: dict, today: date) -> li
                 key = anchor[opts["key_attr"]].strip()
         else:
             continue
-        title = re.sub(r"\s*(새글|NEW|new|첨부파일|파일첨부|H?인기글)$", "", title)  # 'H인기글': gnuboard 숨김 글자
+        # 'H인기글': gnuboard 숨김 글자, ' N': 새 글 아이콘 글자 (띄어 쓴 대문자 N 하나만)
+        title = re.sub(r"(?:\s+N|\s*(?:새글|NEW|new|첨부파일|파일첨부|H?인기글))+$", "", title)
         if len(title) < 2:
             continue
 
