@@ -201,8 +201,15 @@ def _district_of(r: sqlite3.Row, found: dict[str, str]) -> str:
     return venue or district
 
 
-def read_ulsan_db(path: Path, today: date, soon_days: int) -> tuple[bool, list[Item], list[Item], list[str]]:
-    """→ (오늘 수집했는가, 오늘 알린 신규, 마감임박, 오늘 문제난 소스)."""
+def read_ulsan_db(
+    path: Path, today: date, soon_days: int, max_age_days: int = 45
+) -> tuple[bool, list[Item], list[Item], list[str]]:
+    """→ (오늘 수집했는가, 오늘 알린 신규, 마감임박, 오늘 문제난 소스).
+
+    신규에서는 게시일이 max_age_days 보다 오래된 글을 뺀다 (지역 메일의 pipeline.is_fresh 와 같은 기준).
+    지역 수집기는 오래된 글도 '보냄' 표시(reported_at)를 하므로, 게시판을 새로 넣은 날 예전 글이 브리핑 신규로 쏟아지지 않게 한다
+    (2026-12-14 울주복지재단 강사채용 게시판의 1~10월 글 20여 건).
+    """
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     try:
@@ -216,7 +223,9 @@ def read_ulsan_db(path: Path, today: date, soon_days: int) -> tuple[bool, list[I
             dl = date.fromisoformat(r["deadline"]) if r["deadline"] else None
             item = Item(title=r["title"], org=r["org_name"] or "", url=r["url"], deadline=dl,
                         region=_district_of(r, found), category=r["category"] or "")
-            if _kst_date(r["reported_at"]) == today:
+            posted = date.fromisoformat(r["posted_date"]) if r["posted_date"] else None
+            fresh = posted is None or (today - posted).days <= max_age_days
+            if _kst_date(r["reported_at"]) == today and fresh:
                 new.append(item)
             if dl and 0 <= (dl - today).days <= soon_days:
                 closing.append(item)
@@ -269,6 +278,7 @@ def _by_deadline(items: list[Item]) -> list[Item]:
 def gather(cfg: dict, today: date, local_db: Path | None, fetch) -> Briefing:
     """fetch(url) -> bytes | None (없으면 None). 테스트에서 바꿔 끼운다."""
     soon = int(cfg.get("closing_soon_days", 3))
+    max_age = int(cfg.get("new_max_age_days", 45))
     sections: list[Section] = []
     for src in cfg.get("sources", []):
         if src.get("enabled", True) is False:
@@ -293,7 +303,7 @@ def gather(cfg: dict, today: date, local_db: Path | None, fetch) -> Briefing:
                         tmp.write_bytes(body)
                         path = tmp
                 if path is not None and path.exists():
-                    sec.ready, sec.new, sec.closing, sec.problems = read_ulsan_db(path, today, soon)
+                    sec.ready, sec.new, sec.closing, sec.problems = read_ulsan_db(path, today, soon, max_age)
         except Exception as exc:  # noqa: BLE001 — 한 곳이 깨져도 나머지는 보낸다
             sec.error = f"{type(exc).__name__}: {exc}"[:200]
             sec.ready = True  # 오류도 '도착'으로 보고 브리핑에 표시한다
