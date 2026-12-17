@@ -621,3 +621,23 @@ def test_read_db_fills_district_from_saved_lookups(tmp_path):
     assert {i.org: i.region for i in new} == {"언양초등학교병설유치원": "울주군", "문수경기장": "남구", "옥현유치원": "울산전체"}
     text = share_text(Briefing(TODAY, [Section("ulsan", "울산", ready=True, new=new)], CampSummary()), {})
     assert "(울산 울주군 · D-2)" in text and "(울산 남구 · D-2)" in text and "(울산 · D-2)" in text
+
+
+def test_read_db_skips_old_posts_in_new(tmp_path):
+    """게시판을 새로 넣은 날 함께 잡힌 예전 글(게시일 45일 넘음)은 브리핑 신규에 넣지 않는다 (지역 메일과 같은 기준)."""
+    from ulsan_jobs.briefing import read_ulsan_db
+
+    db = tmp_path / "postings.db"
+    store = Store(db)
+    cases = [("오래된 글", date(2026, 1, 7)), ("45일 된 글", date(2026, 8, 16)), ("새 글", date(2026, 9, 29)),
+             ("게시일 모름", None)]
+    for i, (title, posted) in enumerate(cases):
+        store.upsert(Posting(source_id="s1", title=title, url=f"https://u/{i}", post_key=str(i), org_name="기관",
+                             district="울산전체", posted_date=posted), NOW)
+    store.mark_reported([Posting("s1", "x", f"https://u/{i}", post_key=str(i)).uid for i in range(len(cases))], NOW)
+    store.commit()
+    store.close()
+    _, new, _, _ = read_ulsan_db(db, TODAY, 3)
+    assert sorted(i.title for i in new) == ["45일 된 글", "게시일 모름", "새 글"]
+    _, new, _, _ = read_ulsan_db(db, TODAY, 3, max_age_days=10)
+    assert sorted(i.title for i in new) == ["게시일 모름", "새 글"]
