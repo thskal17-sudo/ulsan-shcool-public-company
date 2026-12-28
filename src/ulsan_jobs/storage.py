@@ -150,6 +150,9 @@ class Store:
     def set_deadline(self, uid: str, deadline: date) -> None:
         self.conn.execute("UPDATE postings SET deadline = ? WHERE uid = ?", (_iso(deadline), uid))
 
+    def set_posted(self, uid: str, posted: date) -> None:
+        self.conn.execute("UPDATE postings SET posted_date = ? WHERE uid = ?", (_iso(posted), uid))
+
     def unreported(self) -> list[Posting]:
         rows = self.conn.execute("SELECT * FROM postings WHERE reported_at IS NULL ORDER BY first_seen_at")
         return [_to_posting(r) for r in rows]

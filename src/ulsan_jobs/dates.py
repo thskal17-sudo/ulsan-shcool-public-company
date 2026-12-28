@@ -89,6 +89,34 @@ _PERIOD_LABEL = re.compile(
 _NEXT_ITEM = re.compile(_spaced("기간|기한|일시|장소|방법|대상|문의|자격|인원|구분"))
 
 
+def _shift_year(d: date, years: int) -> date | None:
+    try:
+        return d.replace(year=d.year + years)
+    except ValueError:  # 2월 29일
+        return _safe_date(d.year + years, d.month, 28)
+
+
+def fix_future_year(d: date | None, today: date, days: int = 300) -> date | None:
+    """today 보다 days 일 넘게 뒤인 날짜는 연도를 잘못 쓴 것으로 보고 한 해 당긴다.
+
+    학교가 접수기간을 '2026. 12. 22. ~ 2027. 12. 28.' 처럼 적는 일이 있다 (범서고 대체인력, 2026-12-19).
+    강사 공고 접수기간이 열 달 넘게 열려 있는 경우는 없어서 마감일에 쓴다. 게시일은 days 를 짧게 준다.
+    """
+    if d is None or d <= today + timedelta(days=days):
+        return d
+    fixed = _shift_year(d, -1)
+    return fixed if fixed is not None and fixed >= today - timedelta(days=days) else d
+
+
+def year_ago(d: date | None, today: date) -> bool:
+    """대략 한 해 전 날짜인가 (연도를 한 해 앞으로 잘못 적었을 수 있는 날짜: 300~430일 전)."""
+    return d is not None and 300 <= (today - d).days <= 430
+
+
+def next_year(d: date) -> date | None:
+    return _shift_year(d, 1)
+
+
 def extract_deadline(text: str | None, today: date, anywhere: bool = True) -> date | None:
     """본문·제목에서 접수 마감일을 찾는다.
 
@@ -107,7 +135,7 @@ def extract_deadline(text: str | None, today: date, anywhere: bool = True) -> da
     for window in windows + ([text] if anywhere else []):
         d = _deadline_in(window, today)
         if d:
-            return d
+            return fix_future_year(d, today)
     return None
 
 

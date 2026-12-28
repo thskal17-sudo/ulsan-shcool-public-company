@@ -16,7 +16,7 @@ from .body import body_text, notice_excerpt
 from .classify import categorize, judge
 from .collectors import COLLECTORS, NotConfigured
 from .config import DEFAULT_CONFIG_DIR, Rules, Source, load_rules, load_settings
-from .dates import extract_deadline, first_period_end
+from .dates import extract_deadline, first_period_end, fix_future_year, next_year, year_ago
 from .detail import block_text, extends, full_title, looks_truncated, page_text
 from .gangsaitda import TEMPLATE_NAME, build_gangsaitda
 from .http import HostUnreachable, Http, is_connect_failure
@@ -194,11 +194,17 @@ def _collect_source(
                 continue
         p.status = status
         p.category = categorize(f"{p.title} {p.label}", p.org_name, rules)
+        # 연도를 잘못 적은 날짜: 열 달 넘게 뒤인 마감일·한 달 넘게 뒤인 게시일은 한 해 당긴다 (dates.fix_future_year)
+        p.deadline = fix_future_year(p.deadline, today)
+        p.posted_date = fix_future_year(p.posted_date, today, days=30)
         result.matched += 1
         is_new = store.upsert(p, now)
         if is_new:
             result.new += 1
-        if not (p.detail_url and worth_detail(p, today, rules)):
+        # 처음 본 글의 목록 마감일이 꼭 한 해 전이면 학교가 지난해 연도를 적었을 수 있다 (호계중: 목록 '2025.12.27-2025.12.30',
+        # 본문 '2026. 12. 23. ~ 2026. 12. 30.', 2026-12-23). 상세 본문의 마감일을 다시 찾아 본다.
+        recheck_year = is_new and year_ago(p.deadline, today)
+        if not (p.detail_url and (worth_detail(p, today, rules) or recheck_year)):
             continue
         deadline, info, stored_status = store.detail_state(p.uid)
         # 강사잇다 양식용: 마감 전 모집공고는 공고문을 한 번 읽어 수업 일정·대상 등을 찾아 둔다
@@ -206,7 +212,7 @@ def _collect_source(
         # 처음 본 글, 또는 (전에 상세 페이지를 못 읽었거나 찾는 방법이 바뀌어) 공고문을 다시 읽는 글은 마감일도 다시 찾는다.
         # 부산교육청은 접속이 몰리면 상세 페이지를 막아(400·대기 화면) 처음 볼 때 마감일을 못 찾은 글이 '원문확인'으로
         # 계속 남았다 (2026-11-10 유치원 방과후과정 공고 13건). 경북 수집과 같은 규칙.
-        need_deadline = deadline is None and (is_new or stale)
+        need_deadline = (deadline is None or recheck_year) and (is_new or stale)
         need_info = stored_status == "모집중" and stale and (deadline is None or deadline >= today)
         if not (need_deadline or need_info):
             continue
@@ -218,12 +224,16 @@ def _collect_source(
         notice: str | None = None
         notice_read = False
         if need_deadline:
+            listed = deadline
             deadline = extract_deadline(page_text(soup), today, anywhere=False)
             if deadline is None:
                 notice, notice_read = _attachment_text(collector, soup, p, budget), True
                 deadline = _deadline_in_notice(notice, today, p)
+            if recheck_year:
+                deadline = _year_fixed(p, deadline, listed, today, store)
             if deadline:
                 store.set_deadline(p.uid, deadline)
+            need_info = stored_status == "모집중" and stale and (deadline is None or deadline >= today)
         if need_info and (deadline is None or deadline >= today):
             if looks_truncated(p.title):  # 전에 잘린 채 저장된 제목도 이참에 전체로
                 full = full_title(soup, p.title)
@@ -294,6 +304,20 @@ def _template(config_dir: Path) -> Path:
     """강사잇다 양식 원본 (설정 폴더에 없으면 기본 설정 폴더의 것)."""
     path = config_dir / TEMPLATE_NAME
     return path if path.exists() else DEFAULT_CONFIG_DIR / TEMPLATE_NAME
+
+
+def _year_fixed(p: Posting, found: date | None, listed: date | None, today: date, store: Store) -> date | None:
+    """목록 마감일이 한 해 전인 새 글: 본문 마감일이 아직 안 지났으면 본문을 믿고, 같이 한 해 전으로 적힌 게시일도 고친다.
+    본문도 지난 날짜면 정말 지난 글이므로 목록 날짜를 그대로 둔다."""
+    if found is None or found < today - timedelta(days=7):
+        return listed
+    log.info("마감일 연도 보정 %s: 목록 %s → 본문 %s", p.title, listed, found)
+    if year_ago(p.posted_date, today):
+        posted = next_year(p.posted_date)
+        if posted is not None and posted <= today:
+            p.posted_date = posted
+            store.set_posted(p.uid, posted)
+    return found
 
 
 def worth_detail(p: Posting, today: date, rules: Rules) -> bool:

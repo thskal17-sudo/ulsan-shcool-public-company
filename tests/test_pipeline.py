@@ -511,3 +511,35 @@ def test_excel_drops_control_characters():
     from ulsan_jobs.report_excel import excel_safe
 
     assert excel_safe("강사\x02 모집\x0b") == "강사 모집" and excel_safe(3) == 3
+
+
+TYPO_YEAR = Posting(
+    "fake", "2027학년도 호계중학교 학교스포츠클럽 강사 채용", "https://example.org/20", "20", "호계중학교",
+    posted_date=date(2025, 9, 22), deadline=date(2025, 9, 27), detail_url="https://example.org/20",
+)
+OLD_POST = Posting(
+    "fake", "2025학년도 겨울방학 방과후 강사 모집", "https://example.org/21", "21", "삼산초등학교",
+    posted_date=date(2025, 9, 20), deadline=date(2025, 9, 25), detail_url="https://example.org/21",
+)
+
+
+class TypoYearCollector(Collector):
+    def collect(self):
+        return [Posting(**{**p.__dict__}) for p in POSTS + [TYPO_YEAR, OLD_POST]]
+
+    def fetch_detail(self, p):
+        from bs4 import BeautifulSoup
+        year = 2026 if p.post_key == "20" else 2025
+        return BeautifulSoup(f"<div>가. 접수기간 : {year}. 9. 23.(수) ~ {year}. 9. 30.(수) 16:00까지</div>", "html.parser")
+
+
+def test_list_dates_a_year_behind_are_fixed_from_the_body(env, monkeypatch):
+    # 목록에는 지난해 날짜를 적고 본문에는 올해 날짜를 적은 새 글은 본문을 믿는다. 본문도 지난해면 정말 지난 글.
+    tmp_path, config, sent = env
+    monkeypatch.setitem(COLLECTORS, "fake", TypoYearCollector)
+    monkeypatch.setattr(pipeline, "_attachment_text", lambda *a, **k: None)
+    outcome = run(tmp_path, config, send_mail=False)
+    new = {p.title: p for p in outcome.new}
+    assert new[TYPO_YEAR.title].deadline == date(2026, 9, 30)
+    assert new[TYPO_YEAR.title].posted_date == date(2026, 9, 22)
+    assert OLD_POST.title not in new
