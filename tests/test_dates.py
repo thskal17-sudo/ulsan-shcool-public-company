@@ -72,3 +72,13 @@ def test_first_period_end_for_table_notices():
     assert first_period_end(text, date(2026, 9, 27), date(2026, 9, 18)) == date(2026, 9, 20)
     # 게시일 무렵에 시작하는 기간이 없으면 (위탁기간만 있으면) 모른다
     assert first_period_end("위탁기간 : 2026. 10. 2. ~ 2026. 12. 11.", date(2026, 9, 27), date(2026, 8, 1)) is None
+
+
+def test_deadline_written_a_year_too_late_is_pulled_back():
+    from ulsan_jobs.dates import fix_future_year
+    today = date(2026, 12, 19)
+    text = "다. 서류 접수기간: 2026. 12. 22.(화) 10:00~2027. 12. 28.(월) 10:00 라. 면접예정일시: 2026. 12. 29."
+    assert extract_deadline(text, today, anywhere=False) == date(2026, 12, 28)
+    assert fix_future_year(date(2027, 2, 22), today) == date(2027, 2, 22)  # 두 달 뒤 마감은 그대로
+    assert fix_future_year(date(2027, 1, 5), today, days=30) == date(2027, 1, 5)
+    assert fix_future_year(date(2027, 12, 20), today, days=30) == date(2026, 12, 20)
