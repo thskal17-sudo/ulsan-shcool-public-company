@@ -543,3 +543,22 @@ def test_list_dates_a_year_behind_are_fixed_from_the_body(env, monkeypatch):
     assert new[TYPO_YEAR.title].deadline == date(2026, 9, 30)
     assert new[TYPO_YEAR.title].posted_date == date(2026, 9, 22)
     assert OLD_POST.title not in new
+
+
+def test_stored_deadline_a_year_too_late_is_fixed_on_open(tmp_path):
+    # 보정을 넣기 전에 저장돼 목록에서 내려간 글도 DB 를 열 때 고친다 (범서고 '2027-12-28')
+    db = tmp_path / "db.sqlite"
+    store = Store(db)
+    store.upsert(Posting("fake", "대체인력 채용 공고", "https://example.org/30", "30", "범서고등학교", deadline=date(2026, 12, 20)), NOW)
+    store.upsert(Posting("fake", "강사 모집", "https://example.org/31", "31", "삼산초등학교", deadline=date(2026, 11, 2)), NOW)
+    store.set_deadline(_uid(store, "30"), date(2027, 9, 28))
+    store.close()
+
+    store = Store(db)
+    assert store.detail_state(_uid(store, "30"))[0] == date(2026, 9, 28)
+    assert store.detail_state(_uid(store, "31"))[0] == date(2026, 11, 2)
+    store.close()
+
+
+def _uid(store, key):
+    return store.conn.execute("SELECT uid FROM postings WHERE post_key = ?", (key,)).fetchone()[0]

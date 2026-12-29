@@ -78,6 +78,16 @@ class Store:
         columns = {r["name"] for r in self.conn.execute("PRAGMA table_info(postings)")}
         if "info" not in columns:  # 강사잇다 양식용 칸이 생기기 전의 DB
             self.conn.execute("ALTER TABLE postings ADD COLUMN info TEXT")
+        self._fix_stored_future_years()
+
+    def _fix_stored_future_years(self) -> None:
+        """처음 본 날보다 300일 넘게 뒤인 마감일은 학교가 연도를 한 해 뒤로 적은 것 (dates.fix_future_year 와 같은 기준).
+        보정을 넣기 전에 저장돼 목록에서 이미 내려간 글도 고친다 (범서고 대체인력 '2027-12-28', 2026-12-19). 고친 뒤에는 다시 안 걸린다."""
+        self.conn.execute(
+            """UPDATE postings SET deadline = date(deadline, '-1 year')
+               WHERE deadline > date(substr(first_seen_at, 1, 10), '+300 days')
+                 AND date(deadline, '-1 year') >= date(substr(first_seen_at, 1, 10), '-300 days')"""
+        )
 
     def close(self) -> None:
         self.conn.commit()
